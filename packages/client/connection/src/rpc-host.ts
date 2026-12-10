@@ -58,7 +58,25 @@ declare module '@deepseek-ai/cordis' {
 export class HostConnectionService extends Service implements HostConnectionHandle {
   /** Connection-owned Peer for trusted in-process callers, not network authentication. */
   readonly browserPeer: PeerScope
-  readonly authentication: ConnectionAuthentication
+  /**
+   * The `connection.authentication` registry. The field name must not be
+   * `authentication`: a caller that reaches this service through a Context
+   * proxy (cross-fiber `admit`, as community plugins do) executes `admit`
+   * with a shadow receiver whose property lookup first resolves
+   * `<service>.<prop>` against registered service names, and
+   * `connection.authentication` requires an inject the caller never
+   * declared — the access then throws and the caller reads it as a refusal.
+   */
+  readonly authenticator: ConnectionAuthentication
+
+  /**
+   * The merged `HostConnectionHandle` member; external reads through a
+   * Context proxy resolve to the `connection.authentication` service (its
+   * documented contract), so this accessor serves only direct handle types.
+   */
+  get authentication(): ConnectionAuthentication {
+    return this.authenticator
+  }
   private readonly owner: Context
   private disposed = false
   private readonly interceptors = new Map<string, ConnectionRpcInterceptor>()
@@ -77,7 +95,7 @@ export class HostConnectionService extends Service implements HostConnectionHand
   ) {
     super(ctx, 'connection')
     this.owner = ctx
-    this.authentication = ctx['connection.authentication']
+    this.authenticator = ctx['connection.authentication']
     this.browserPeer = new Peer(ctx, { principal: { kind: 'owner' } })
     ctx.effect(() => async () => {
       this.disposed = true
@@ -88,7 +106,7 @@ export class HostConnectionService extends Service implements HostConnectionHand
       const facts = { ...request, url: request.url.href }
       if (!this.isTrustedRequest(facts)) return { kind: 'deny', status: 403 }
       if (policy === 'anonymous') return { kind: 'allow' }
-      const admission = this.authentication.authenticate(facts)
+      const admission = this.authenticator.authenticate(facts)
       return 'rejection' in admission
         ? { kind: 'deny', status: admission.rejection }
         : { kind: 'allow', peer: admission.peer }
@@ -117,7 +135,7 @@ export class HostConnectionService extends Service implements HostConnectionHand
   admit(request: ConnectionTrustRequest): PeerAdmission {
     if (!this.isTrustedRequest(request)) return { rejection: 403 }
     if (this.disposed) return { rejection: 401 }
-    return this.authentication.authenticate(request)
+    return this.authenticator.authenticate(request)
   }
 
   /** Create one in-process Peer owned by the Context that read this service. */

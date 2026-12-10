@@ -166,8 +166,13 @@
       name: '@deepseek-ai/dsh-mcp-account'
 
     # Workspace commands and reconnect-safe projection over Typert Remote.
+    # `DSH_DOCUMENTS_DIRECTORY` overrides the first-use Documents lookup for
+    # container deployments that mount the workspace at a fixed path; unset on
+    # desktop installs, which keep the OS Documents directory.
     - id: workspace-controller
       name: '@deepseek-ai/dsh-api-workspace-controller'
+      config:
+        documentsDirectory: !!js process.env.DSH_DOCUMENTS_DIRECTORY
 
     - id: cordis-host-runner
       name: '@deepseek-ai/dsh-cordis-host-runner'
@@ -257,6 +262,11 @@
 
     - id: authentication-token
       name: '@deepseek-ai/dsh-host-authentication-token'
+      config:
+        # `DSH_LAUNCH_TOKEN` fixes the tokenized entry URL across container
+        # restarts (unpadded base64url, 32 bytes). Unset keeps the per-process
+        # random token; a fixed token is a long-lived credential.
+        launchToken: !!js process.env.DSH_LAUNCH_TOKEN
 
     # Raw Blob and ReadableStream uploads run independently of Connection's
     # RPC and generation service.

@@ -61,7 +61,13 @@ WORKDIR /workspace
 COPY --from=builder /opt/dsh /opt/dsh
 COPY --from=builder --chmod=755 /src/docker/entrypoint-prod.sh /usr/local/bin/dsh-web-prod
 
-VOLUME ["/data/dsh-home", "/workspace"]
+# Expose the packaged dsh CLI on PATH. bin.js carries a node shebang, so the
+# symlink keeps plugin management (`dsh plugin --profile web add ...`) usable
+# from an interactive shell in the container.
+RUN chmod +x /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js \
+ && ln -s /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js /usr/local/bin/dsh
+
+VOLUME ["/data/"]
 EXPOSE 3080
 
 ENTRYPOINT ["tini", "--", "dsh-web-prod"]

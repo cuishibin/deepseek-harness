@@ -78,6 +78,20 @@ function processLaunchToken(owner: object): string {
   return created
 }
 
+/**
+ * Validate a deployment-fixed launch token: the same base64url encoding of
+ * 32 bytes the generated token uses, so a fixed entry URL carries no less
+ * entropy than a random one. Shorter or misspelled values fail loudly instead
+ * of silently weakening the entry credential.
+ */
+function fixedLaunchToken(value: string): string {
+  const decoded = decodeBase64Url(value)
+  if (decoded === undefined || decoded.byteLength !== SECRET_BYTES) {
+    throw new Error('host-authentication-token: launchToken must be unpadded base64url encoding 32 bytes')
+  }
+  return value
+}
+
 function header(
   headers: ConnectionTrustRequest['headers'],
   name: string,
@@ -266,8 +280,9 @@ export class BrowserAuth {
     processOwner: object,
     private readonly secret: Buffer,
     maxAgeDays: number,
+    launchToken: string | undefined,
   ) {
-    this.launchToken = processLaunchToken(processOwner)
+    this.launchToken = launchToken ?? processLaunchToken(processOwner)
     this.maxAgeMilliseconds = maxAgeDays * DAY_MILLISECONDS
     if (!Number.isSafeInteger(this.maxAgeMilliseconds)
       || !Number.isSafeInteger(Date.now() + this.maxAgeMilliseconds)) {
@@ -281,14 +296,19 @@ export class BrowserAuth {
    * @param processOwner - root application context retaining one token across Token plugin reloads.
    * @param credentials - persistent credential provider for the Web profile.
    * @param maxAgeDays - positive absolute browser-cookie lifetime in days.
-   * @returns initialized authentication owner with the process owner's launch token.
+   * @param launchToken - deployment-fixed launch token; validated to match the
+   * generated token's 32-byte base64url form. Unset keeps the per-process
+   * random token, so the entry URL changes on every process start.
+   * @returns initialized authentication owner carrying the fixed or process launch token.
    */
   static async create(
     processOwner: object,
     credentials: CredentialProvider,
     maxAgeDays: number,
+    launchToken?: string,
   ): Promise<BrowserAuth> {
-    return new BrowserAuth(processOwner, await initializeSecret(credentials), maxAgeDays)
+    const fixed = launchToken === undefined ? undefined : fixedLaunchToken(launchToken)
+    return new BrowserAuth(processOwner, await initializeSecret(credentials), maxAgeDays, fixed)
   }
 
   /**

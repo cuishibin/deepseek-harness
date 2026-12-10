@@ -8,4 +8,8 @@ docker/data
 .agents
 .claude
 .github
+# Host aggregate check compiles scripts/render-benchmark-report.ts, which imports benchmarks/support;
+# benchmarks/package.json must also exist because the lockfile records it as a workspace importer.
 benchmarks
+!benchmarks/package.json
+!benchmarks/support

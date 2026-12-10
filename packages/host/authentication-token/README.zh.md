@@ -30,6 +30,7 @@ kind: "package-reference"
 | 字段 | 默认值 | 含义 |
 |---|---|---|
 | `cookieMaxAgeDays` | `30` | 浏览器与 API Cookie 的绝对有效期，单位为天 |
+| `launchToken` | 未设置 | 入口 URL 的固定启动 Token，为 32 字节的未填充 base64url 编码。未设置时保留每次进程启动随机生成的 Token；固定 Token 让同一个入口 URL 在进程重启后仍然有效，属于长期凭据 |
 
 在 WebApp runtime 上配置 `printUrl` 与 `openBrowser`，而非本插件。不发布启动入口时，认证仍然可用。
 

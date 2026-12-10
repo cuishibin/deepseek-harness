@@ -7,13 +7,13 @@ set "REMOTE_HOST=root@10.12.1.238"
 set "PUBLIC_HOST=10.12.1.238"
 set "COPY_DATA=0"
 @REM set "IMAGE_NAME=dsh-web-prod"
-set "IMAGE_NAME=dsh-web-prod:0.0.2"
+set "IMAGE_NAME=dsh-web-prod:0.2.3"
 rem IMAGE_TYPE dsh-web-dev or dsh-web-prod
 set "IMAGE_TYPE=dsh-web-prod"
 
-set "CONTAINER_NAME=dsh-web-prod-v2"
-set "CONTAINER_PORT=3081"
-set "DATA_PATH=/opt/dsh-v2"
+set "CONTAINER_NAME=dsh-web-prod-v4"
+set "CONTAINER_PORT=3084"
+set "DATA_PATH=/opt/dsh-v4"
 
 rem Resolve the repository root from this script's location so local paths stay
 rem correct even when the script is launched elsewhere.
@@ -64,11 +64,16 @@ docker run -d ^
   --name %CONTAINER_NAME% ^
   -p %CONTAINER_PORT%:3080 ^
   -e DSH_HOME=/data/dsh-home ^
+  -e HOME=/data/workspace ^
+  -e DSH_DOCUMENTS_DIRECTORY=/data/workspace ^
+  -e DSH_LAUNCH_TOKEN=OgJ26Eg5W1Y2G1MGyAsLlrwAESMjYYxv_xu2--1WM1c ^
   -e DSH_PUBLIC_URL=http://%PUBLIC_HOST%:%CONTAINER_PORT% ^
   -e DSH_TRUSTED_HOSTS=%PUBLIC_HOST%,localhost,127.0.0.1 ^
-  -v %DATA_PATH%/data/%IMAGE_TYPE%/dsh-home:/data/dsh-home ^
-  -v %DATA_PATH%/data/%IMAGE_TYPE%/workspace:/workspace ^
+  -v %DATA_PATH%/data/%IMAGE_TYPE%/:/data/ ^
   %IMAGE_NAME%
+
+  @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/dsh-home:/data/dsh-home ^
+  @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/workspace:/workspace ^
 
 set "EXIT_CODE=%ERRORLEVEL%"
 

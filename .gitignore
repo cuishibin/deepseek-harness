@@ -54,3 +54,4 @@ native/system/test/bin/
 /packages/experimental/cua-macos/cua-helper.json
 /docker/data/
 /architecture/example
+.trae-html-share-packages

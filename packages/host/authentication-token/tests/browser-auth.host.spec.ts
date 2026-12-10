@@ -60,8 +60,9 @@ function createAuth(
   store: RecordCredentials,
   maxAgeDays = 30,
   processOwner: object = {},
+  launchToken?: string,
 ): Promise<BrowserAuth> {
-  return BrowserAuth.create(processOwner, credentials(store), maxAgeDays)
+  return BrowserAuth.create(processOwner, credentials(store), maxAgeDays, launchToken)
 }
 
 function request(url: string, authority = '127.0.0.1:3080', init?: {
@@ -229,6 +230,29 @@ describe('BrowserAuth', () => {
         'referrer-policy': 'no-referrer',
       },
     })
+  })
+
+  it('keeps a configured fixed launch token stable across restarts', async () => {
+    const store = new RecordCredentials()
+    const fixed = Buffer.alloc(32, 7).toString('base64url')
+    const first = await createAuth(store, 30, {}, fixed)
+    const second = await createAuth(store, 30, {}, fixed)
+    expect(new URL(second.authenticatedUrl('http://127.0.0.1:3080')).searchParams.get('token')).toBe(fixed)
+    const login = exchange(first, '127.0.0.1:3080')
+    expect(second.isAuthenticated(request('/', '127.0.0.1:3080', { cookie: login.cookie }))).toBe(true)
+    const relog = exchange(second, '127.0.0.1:3080')
+    expect(second.isAuthenticated(request('/', '127.0.0.1:3080', { cookie: relog.cookie }))).toBe(true)
+  })
+
+  it('fails loud on a fixed launch token that is not 32-byte base64url', async () => {
+    for (const invalid of [
+      Buffer.alloc(16, 7).toString('base64url'),
+      `${Buffer.alloc(32, 7).toString('base64url')}=`,
+      'not-base64url!!!',
+    ]) {
+      await expect(createAuth(new RecordCredentials(), 30, {}, invalid)).rejects
+        .toThrow('host-authentication-token: launchToken must be unpadded base64url encoding 32 bytes')
+    }
   })
 
   it('keeps HTTPS port 443 distinct from HTTP port 80 with one signing secret', async () => {

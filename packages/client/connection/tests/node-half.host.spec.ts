@@ -302,6 +302,33 @@ describe('connection node half', () => {
     }
   })
 
+  it('admits a cross-fiber caller that never injected connection.authentication', async () => {
+    const { ctx, dispose } = await mounted()
+    try {
+      const cookie = await browserCookie(ctx, '127.0.0.1:3080')
+      // Community plugins read the service from their own fiber and call
+      // `admit` without declaring `connection.authentication`; the shadow
+      // receiver must resolve the service's own registry, not the caller's
+      // inject list (the old `authentication` field name threw here).
+      let foreignAdmit: HostConnectionHandle['admit'] | undefined
+      const foreign = ctx.plugin((otherCtx) => {
+        const connection = otherCtx.get('connection')
+        if (connection === undefined) return
+        foreignAdmit = connection.admit.bind(connection)
+      })
+      try {
+        await foreign.await()
+        if (foreignAdmit === undefined) throw new Error('foreign fiber did not observe the connection service')
+        const admitted = foreignAdmit(fakeRequest({ host: '127.0.0.1:3080', cookie }))
+        expect(admitted).toHaveProperty('peer')
+      } finally {
+        await foreign.dispose()
+      }
+    } finally {
+      await dispose()
+    }
+  })
+
   it('accepts the bind address of a web carrier attached after Connection', async () => {
     const ctx = new Context()
     const routes: WebRoute[] = []

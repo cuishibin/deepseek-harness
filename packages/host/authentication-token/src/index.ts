@@ -16,20 +16,28 @@ export const inject = ['connection', 'connection.authentication', 'credentials']
 export interface Config {
   /** Absolute cookie lifetime in days; default 30. */
   cookieMaxAgeDays: number
+  /**
+   * Fixed launch token for the entry URL, as unpadded base64url encoding 32
+   * bytes; unset keeps the per-process random token. A fixed token keeps one
+   * entry URL valid across process restarts, so treat it as a long-lived
+   * credential in deployment secret handling.
+   */
+  launchToken?: string
 }
 
-/** Validate cookie lifetime before preparing the token implementation. */
+/** Validate cookie lifetime and the optional fixed launch token before preparing the token implementation. */
 export const Config: z<Config> = z.object({
   cookieMaxAgeDays: z.natural().min(1).default(30),
+  launchToken: z.string(),
 })
 
 /**
  * Register the token provider and its optional Web transport integration.
  * @param ctx - plugin scope owning the shared Peer and registrations.
- * @param config - validated browser and API cookie lifetime.
+ * @param config - validated browser and API cookie lifetime and optional fixed launch token.
  */
 export async function apply(ctx: Context, config: Config): Promise<void> {
-  const auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, config.cookieMaxAgeDays)
+  const auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, config.cookieMaxAgeDays, config.launchToken)
   const peer = ctx.connection.createPeer({ principal: { kind: 'owner' } })
   const apiPeers = new Map<PeerScope['id'], PeerScope>()
   ctx.connection.authentication.register({
