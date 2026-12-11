@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for disable-add-workspace.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/disable-add-workspace.md
+/:
+  en: bdb0b65f30c985a2
+  zh: ce4a34476ddde843
+/disable-adding-workspaces-in-the-web-ui:
+  en: 067242beea9e9e37
+  zh: 320c6eec18980767
+/disable-adding-workspaces-in-the-web-ui/summary:
+  en: ad9f6e5b137695df
+  zh: 564e1b8d8ccb05ce
+/disable-adding-workspaces-in-the-web-ui/table-of-contents:
+  en: f22eeebe7bc0c332
+  zh: 7a71295a51ea289a
+/disable-adding-workspaces-in-the-web-ui/enable-the-restriction:
+  en: be9b0243ab907f50
+  zh: 86145558c13c19cb
+/disable-adding-workspaces-in-the-web-ui/scope-and-limits:
+  en: 42a4e519ab9e9d88
+  zh: bd8a0f43958814d3
+/disable-adding-workspaces-in-the-web-ui/dev-note:
+  en: e0582780acf6ed23
+  zh: 85729d9ad08beaa9

@@ -152,7 +152,7 @@ const homeAndGuide = pairedPages([
     label: { root: '卸载 DSH 桌面端', en: 'Uninstall DSH Desktop' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
-    order: 5,
+    order: 6,
   },
   {
     source: 'docs/user/guide/python-sdk.md',
@@ -185,6 +185,14 @@ const homeAndGuide = pairedPages([
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '自动化', en: 'Automation' },
     order: 3,
+  },
+  {
+    source: 'docs/user/disable-add-workspace.md',
+    route: 'guide/disable-add-workspace.md',
+    label: { root: '禁止新增工作区', en: 'Disable adding Workspaces' },
+    sidebar: { root: 'zh-guide', en: 'en-guide' },
+    section: { root: '入门', en: 'Guide' },
+    order: 5,
   },
   {
     source: 'docs/user/guide/plugin-market.md',

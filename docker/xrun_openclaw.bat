@@ -66,6 +66,7 @@ docker run -d ^
   -e DSH_HOME=/home/node/.openclaw/dsh-home ^
   -e HOME=/home/node/.openclaw/workspace ^
   -e DSH_DOCUMENTS_DIRECTORY=/home/node/.openclaw/workspace ^
+  -e DSH_AGENTS_HOME=/home/node/.openclaw/workspace ^
   -e DSH_LAUNCH_TOKEN=OgJ26Eg5W1Y2G1MGyAsLlrwAESMjYYxv_xu2--1WM1c ^
   -e DSH_PUBLIC_URL=http://%PUBLIC_HOST%:%CONTAINER_PORT% ^
   -e DSH_TRUSTED_HOSTS=%PUBLIC_HOST%,localhost,127.0.0.1 ^

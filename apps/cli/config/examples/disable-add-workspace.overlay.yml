@@ -1,0 +1,12 @@
+# Removes every Web-UI entry for adding a Workspace. Disabling the adaptive
+# directory picker (row `directory-picker` of the dsh-web-app bundle) publishes
+# no backend advertisement, so its browser face registers no occupant in
+# ui-workspace's directory-flow holes: the sidebar add button, the
+# "Add workspace…" menu item, and the workspace.add shortcut all disappear.
+# The browse backend is mounted directly in its place, keeping the
+# ctx.directoryPicker service that workspace-controller requires.
+- id: directory-picker
+  disabled: true
+- insert:
+    - id: directory-picker-browse
+      name: '@deepseek-ai/dsh-host-directory-picker-browse'
