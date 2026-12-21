@@ -1118,7 +1118,7 @@ describe('the standard preset documentation skill', () => {
         [join(agentsHome, 'skills'), 'User agents skill'],
         [join(projectAgents, '.agents/skills'), 'Project agents skill'],
         [join(projectDsh, '.agents/skills'), 'Lower priority project skill'],
-        [join(projectDsh, '.dsh/skills'), 'Project DSH skill'],
+        [join(projectDsh, 'skills'), 'Project DSH skill'],
       ] as const) {
         const skill = join(directory, 'dsh-doc')
         await mkdir(skill, { recursive: true })
@@ -1133,7 +1133,7 @@ describe('the standard preset documentation skill', () => {
       for (const [cwd, path] of [
         [workspace, join(REPO_ROOT, 'packages/preset/agent-preset/skills/dsh-doc/SKILL.md')],
         [projectAgents, join(projectAgents, '.agents/skills/dsh-doc/SKILL.md')],
-        [projectDsh, join(projectDsh, '.dsh/skills/dsh-doc/SKILL.md')],
+        [projectDsh, join(projectDsh, 'skills/dsh-doc/SKILL.md')],
       ] as const) {
         const skills = await testCtx.skills.list({ cwd, scope: handle.agent })
         expect(skills.filter(skill => skill.name === 'dsh-doc')).toHaveLength(1)

@@ -290,7 +290,7 @@ export class FileSystemSkillProvider implements SkillProvider {
       const projectRoot = await findProjectRoot(resolve(cwd), this.files(false, environment))
       const place = environment === undefined ? { projectRoot } : { projectRoot, environment }
       roots.push(
-        { path: join(projectRoot, '.dsh/skills'), source: 'project-dsh', rank: PROJECT_DSH_RANK, ...place },
+        { path: join(projectRoot, 'skills'), source: 'project-dsh', rank: PROJECT_DSH_RANK, ...place },
         { path: join(projectRoot, '.agents/skills'), source: 'project-agents', rank: PROJECT_AGENTS_RANK, ...place },
       )
     }

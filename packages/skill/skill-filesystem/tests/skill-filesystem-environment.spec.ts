@@ -86,7 +86,7 @@ describe('skill roots in a non-local tool environment', () => {
       expect((await ctx.skills.get('installed-skill', lookup))?.content).toBe('Installed body.')
 
       // Nothing watches the environment, so the next lookup discovers a change made there.
-      await writeSkill(join(remote, '.dsh/skills'), 'added-skill', 'Added in the environment', 'Added body.')
+      await writeSkill(join(remote, 'skills'), 'added-skill', 'Added in the environment', 'Added body.')
       expect((await ctx.skills.list(lookup)).map(skill => skill.name)).toEqual(['added-skill', 'installed-skill', 'project-skill'])
 
       expect((await ctx.skills.list({ cwd: local })).map(skill => skill.description)).toEqual(['Installed on the host', 'Local project skill'])
