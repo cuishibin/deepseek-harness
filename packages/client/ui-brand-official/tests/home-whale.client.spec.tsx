@@ -17,29 +17,14 @@ function scene(options: WhaleArtwork = WHALE_ARTWORK, missingContext = -1) {
   let now = 0
   let nextFrame = 1
   const frames = new Map<number, FrameRequestCallback>()
-  const pixels = new Uint8ClampedArray(2304 * 1296 * 4)
-  for (let i = 0; i < 137; i++) {
-    const offset = (Math.floor(i / 12) * 108 * 2304 + (i % 12) * 192) * 4
-    pixels[offset] = 90
-    pixels[offset + 1] = 180
-  }
   const drawing = () => ({
-    clearRect: vi.fn(), drawImage: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(), setTransform: vi.fn(),
-    fillText: vi.fn<(text: string, x: number, y: number) => void>(),
-    measureText: vi.fn((text: string) => ({ width: text.length * 6 }) as TextMetrics),
-    createImageData: vi.fn((size: number | ImageData, rows?: number) => {
-      const width = typeof size === 'number' ? size : size.width
-      const height = typeof size === 'number' ? rows ?? 0 : size.height
-      return { data: new Uint8ClampedArray(width * height * 4), width, height, colorSpace: 'srgb' as const }
-    }),
-    putImageData: vi.fn<(data: ImageData, x: number, y: number) => void>(),
-    getImageData: vi.fn(() => ({ data: pixels, width: 2304, height: 1296, colorSpace: 'srgb' as const })),
+    clearRect: vi.fn(), drawImage: vi.fn(), setTransform: vi.fn(),
     globalAlpha: 1,
   })
   const contexts: ReturnType<typeof drawing>[] = []
   const canvases: HTMLCanvasElement[] = []
   const image = document.createElement('img')
-  Object.defineProperties(image, { naturalWidth: { value: 2304, configurable: true }, naturalHeight: { value: 1296 } })
+  Object.defineProperties(image, { naturalWidth: { value: 180, configurable: true }, naturalHeight: { value: 180 } })
   vi.stubGlobal('Image', function () { return image })
   const media = Object.assign(new EventTarget(), { matches: false })
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
@@ -81,7 +66,7 @@ function scene(options: WhaleArtwork = WHALE_ARTWORK, missingContext = -1) {
   vi.spyOn(canvas, 'getBoundingClientRect').mockImplementation(() => new DOMRect(10, 20, width, 900))
   surface.append(canvas)
   document.body.append(surface)
-  const whale = attachPixelWhale(canvas, options, 'data:image/webp;base64,fixture')
+  const whale = attachPixelWhale(canvas, options, 'data:image/png;base64,fixture')
   const dispose = whale.dispose
   releases.push(dispose)
   const click = whale.play
@@ -93,7 +78,7 @@ function scene(options: WhaleArtwork = WHALE_ARTWORK, missingContext = -1) {
   }
   return {
     canvas, surface, contexts, canvases, image, media, hidden, disposers, frames,
-    dispose, click, step, getContext, pixels,
+    dispose, click, step, getContext,
     load: () => image.dispatchEvent(new Event('load')),
     redraw: whale.redraw,
     width: (value: number) => { width = value; onResize() },
@@ -101,58 +86,34 @@ function scene(options: WhaleArtwork = WHALE_ARTWORK, missingContext = -1) {
   }
 }
 
-describe('official home pixel whale', () => {
-  it('alternates dots and code on completed clicks, without interrupting or automatically repeating', () => {
+describe('official home brand ripple', () => {
+  it('loads once, fades the mark in place, and does not repeat automatically', () => {
     const s = scene()
     const output = s.contexts[0]!
     expect(s.image.hasAttribute('src')).toBe(false)
     expect(s.frames.size).toBe(0)
     s.click()
-    expect(s.image.getAttribute('src')).toBe('data:image/webp;base64,fixture')
+    expect(s.image.getAttribute('src')).toBe('data:image/png;base64,fixture')
     s.click()
     expect(s.frames.size).toBe(0)
     s.load()
-    expect(s.canvases[1]!.width).toBe(0)
     s.step(1500)
-    expect(output.arc).toHaveBeenCalled()
+    expect(output.drawImage).toHaveBeenCalled()
+    // Centered square: size = min(1200, 900) * 0.4 = 360, x = (1200-360)/2 = 420, y = 900*0.42 - 180 = 198.
+    const draw = output.drawImage.mock.calls.at(-1)!
+    expect(draw[1]).toBeCloseTo(420)
+    expect(draw[2]).toBeCloseTo(198)
+    expect(draw[3]).toBeCloseTo(360)
+    expect(draw[4]).toBeCloseTo(360)
     expect(output.globalAlpha).toBe(1)
-    s.click()
-    s.step(5750)
-    expect(s.frames.size).toBe(0)
-    const draws = output.arc.mock.calls.length
+    const draws = output.drawImage.mock.calls.length
     s.step(6000)
-    expect(output.arc).toHaveBeenCalledTimes(draws)
+    expect(s.frames.size).toBe(0)
+    expect(output.drawImage).toHaveBeenCalledTimes(draws)
     s.click()
     s.step(6100)
-    expect(output.arc).toHaveBeenCalledTimes(draws)
-    expect(output.drawImage).toHaveBeenCalled()
-    expect(s.contexts[2]!.fillText).toHaveBeenCalled()
-    expect(s.contexts).toHaveLength(4)
-    s.step(12000)
-    expect(s.frames.size).toBe(0)
-    s.click(); s.step(13000)
-    expect(output.arc.mock.calls.length).toBeGreaterThan(draws)
+    expect(output.drawImage.mock.calls.length).toBeGreaterThan(draws)
     s.dispose()
-    for (const canvas of s.canvases.slice(2)) expect(canvas.width).toBe(0)
-  })
-
-  it('fills the code whale only with authored snippets', () => {
-    const options = { ...WHALE_ARTWORK, phrases: ['ctx.effect(() => dispose)', 'await agent.run()'] }
-    const s = scene(options)
-    for (let y = 15; y < 80; y++) {
-      for (let x = 20; x < 165; x++) s.pixels[((3 * 108 + y) * 2304 + x) * 4 + 1] = 180
-    }
-    s.click(); s.load(); s.step(5800)
-    s.click(); s.step(7300)
-    const texts = s.contexts[2]!.fillText.mock.calls.map(call => call[0])
-    expect(texts.length).toBeGreaterThan(0)
-    expect(texts.every(text => options.phrases.includes(text))).toBe(true)
-    const mask = s.contexts[3]!.putImageData.mock.calls.at(-1)![0].data
-    expect(mask[3]).toBe(180)
-    expect(mask[7]).toBe(0)
-    const count = s.contexts[2]!.fillText.mock.calls.length
-    s.step(7400)
-    expect(s.contexts[2]!.fillText).toHaveBeenCalledTimes(count)
   })
 
   it('plays only when its handle requests it', () => {
@@ -163,18 +124,16 @@ describe('official home pixel whale', () => {
     expect(s.image.hasAttribute('src')).toBe(true)
   })
 
-  it('keeps a large breach in narrow homes and clips both fills within the canvas', () => {
+  it('keeps the mark centered in narrow homes', () => {
     const s = scene()
     s.width(390)
     s.step(16)
     s.click(); s.load(); s.step(1500)
-    const dot = s.contexts[0]!.arc.mock.calls.at(-1)!
-    expect(dot[0]).toBeLessThan(0)
-    expect(s.canvas.width).toBe(780)
-    s.step(5800); s.click(); s.step(7300)
-    const image = s.contexts[0]!.drawImage.mock.calls.at(-1)!
-    expect(image[1]).toBeLessThan(0)
-    expect(image[3]).toBeGreaterThan(390)
+    const draw = s.contexts[0]!.drawImage.mock.calls.at(-1)!
+    // size = min(390, 900) * 0.4 = 156, x = (390-156)/2 = 117, y = 900*0.42 - 78 = 300.
+    expect(draw[1]).toBeCloseTo(117)
+    expect(draw[2]).toBeCloseTo(300)
+    expect(draw[3]).toBeCloseTo(156)
     expect(s.canvas.width).toBe(780)
   })
 
@@ -221,15 +180,15 @@ describe('official home pixel whale', () => {
     expect(s.frames.size).toBe(1)
   })
 
-  it('redraws for palette and size changes without decoding the atlas again', () => {
+  it('redraws for size changes without decoding the image again', () => {
     const s = scene()
     s.click(); s.load(); s.step(100)
-    const draws = s.contexts[0]!.arc.mock.calls.length
+    const draws = s.contexts[0]!.drawImage.mock.calls.length
     s.redraw()
     s.redraw()
-    expect(s.contexts[0]!.arc.mock.calls.length).toBe(draws)
+    expect(s.contexts[0]!.drawImage.mock.calls.length).toBe(draws)
     s.step(150)
-    expect(s.contexts[0]!.arc.mock.calls.length).toBeGreaterThan(draws)
+    expect(s.contexts[0]!.drawImage.mock.calls.length).toBeGreaterThan(draws)
     s.width(0)
     s.step(200)
     expect(s.frames.size).toBe(0)
@@ -237,30 +196,7 @@ describe('official home pixel whale', () => {
     expect(s.canvas.width).not.toBe(780)
     s.step(250)
     expect(s.canvas.width).toBe(780)
-    expect(s.contexts).toHaveLength(2)
-  })
-
-  it('throttles to the artwork frame rate and relays out the code fill on resize', () => {
-    const s = scene()
-    s.click(); s.load(); s.step(100)
-    const draws = s.contexts[0]!.arc.mock.calls.length
-    s.step(110)
-    expect(s.contexts[0]!.arc).toHaveBeenCalledTimes(draws)
-    s.step(5800); s.click(); s.step(7300)
-    const lettering = s.contexts[2]!
-    const layouts = lettering.setTransform.mock.calls.length
-    s.width(900)
-    s.step(7320)
-    expect(lettering.setTransform.mock.calls.length).toBeGreaterThan(layouts)
-  })
-
-  it('stops decoration when the code fill cannot allocate its canvases', () => {
-    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const s = scene(WHALE_ARTWORK, 2)
-    s.click(); s.load(); s.step(5800)
-    s.click(); s.step(7300)
-    expect(warning).toHaveBeenCalledOnce()
-    expect(s.frames.size).toBe(0)
+    expect(s.contexts).toHaveLength(1)
   })
 
   it('cancels frames and rejects callbacks retained before disposal', () => {
@@ -290,26 +226,14 @@ describe('official home pixel whale', () => {
     expect(s.image.hasAttribute('src')).toBe(false)
   })
 
-  it.each(['decode', 'geometry', 'context', 'pixels'] as const)('contains %s failure and does not retry until remount', (failure) => {
+  it('contains decode failure and does not retry until remount', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const s = scene(WHALE_ARTWORK, failure === 'context' ? 1 : -1)
+    const s = scene()
     s.click()
-    if (failure === 'decode') s.image.dispatchEvent(new Event('error'))
-    else {
-      if (failure === 'geometry') Object.defineProperty(s.image, 'naturalWidth', { value: 1 })
-      if (failure === 'pixels') {
-        const original = s.getContext.getMockImplementation()!
-        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-          const ctx = original.call(this, '2d') as CanvasRenderingContext2D
-          ctx.getImageData = () => { throw new Error('Unreadable atlas') }
-          return ctx
-        })
-      }
-      s.load()
-    }
+    s.image.dispatchEvent(new Event('error'))
     expect(warning).toHaveBeenCalledOnce()
     s.click(); s.step(100)
     expect(s.frames.size).toBe(0)
-    expect(s.contexts[0]!.arc).not.toHaveBeenCalled()
+    expect(s.contexts[0]!.drawImage).not.toHaveBeenCalled()
   })
 })

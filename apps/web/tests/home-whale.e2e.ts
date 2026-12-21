@@ -9,7 +9,7 @@ import { ZH_BROWSER_LOCALE } from './support.ts'
 
 const artifacts = fileURLToPath(new URL('../../../.artifacts/home-whale/', import.meta.url))
 
-describe('official home whale in the default web profile', () => {
+describe('official home brand ripple in the default web profile', () => {
   let scaffold: WebScaffold
   let browser: Browser
   let page: Page
@@ -36,28 +36,20 @@ describe('official home whale in the default web profile', () => {
     }
   })
 
-  it('alternates grayscale dot and code breaches on click and respects reduced motion', async () => {
+  it('fades the brand mark in on click and respects reduced motion', async () => {
     const canvas = page.locator('[data-home-whale]')
     const surface = page.locator('[data-conversation-content]')
-    const pixelSummary = () => canvas.evaluate((node: HTMLCanvasElement) => {
+    const paintedPixels = () => canvas.evaluate((node: HTMLCanvasElement) => {
       const values = node.getContext('2d')!.getImageData(0, 0, node.width, node.height).data
-      let saturated = 0
-      let opaque = 0
-      let nontransparent = 0
-      let contrast = 0
+      let painted = 0
       for (let i = 0; i < values.length; i += 4) {
-        const alpha = values[i + 3]! / 255
-        if (alpha > 0) nontransparent++
-        if (values[i + 3]! > 2) opaque++
-        contrast = Math.max(contrast, (255 - Math.min(values[i]!, values[i + 1]!, values[i + 2]!)) * alpha)
-        if (values[i + 3]! > 10 && values[i + 2]! - values[i]! > 8 && values[i + 2]! - values[i + 1]! > 4) saturated++
+        if (values[i + 3]! > 0) painted++
       }
-      return { saturated, opaque, nontransparent, contrast }
+      return painted
     })
     expect(await canvas.evaluate(node => getComputedStyle(node).pointerEvents)).toBe('none')
     expect(await canvas.getAttribute('aria-hidden')).toBe('true')
-    expect(await canvas.evaluate(node => getComputedStyle(node).filter)).toBe('grayscale(1)')
-    await expect.poll(async () => (await pixelSummary()).nontransparent).toBe(0)
+    await expect.poll(async () => (await paintedPixels())).toBe(0)
     await page.screenshot({ path: `${captureDir}/idle.png` })
     const box = await surface.boundingBox()
     expect(box).not.toBeNull()
@@ -76,24 +68,21 @@ describe('official home whale in the default web profile', () => {
       await page.mouse.click(marginX, marginY)
       await expect.poll(async () => {
         await page.clock.runFor(100)
-        return (await pixelSummary()).opaque
-      }).toBeGreaterThan(300)
+        return (await paintedPixels())
+      }).toBeGreaterThan(1000)
       await page.clock.runFor(1500)
       await page.screenshot({ path: `${captureDir}/ripple.png` })
-      await page.mouse.click(box!.x + box!.width * 0.78, box!.y + box!.height * 0.72)
-      expect((await pixelSummary()).opaque).toBeGreaterThan(0)
-      expect((await pixelSummary()).contrast).toBeLessThanOrEqual(100)
       // The last visible pixels disappear before the playback deadline; finish the full timeline before the next click.
       await page.clock.runFor(5700)
-      expect((await pixelSummary()).nontransparent).toBe(0)
+      expect((await paintedPixels())).toBe(0)
 
       await page.mouse.click(box!.x + box!.width * 0.78, box!.y + box!.height * 0.72)
       await page.clock.runFor(1500)
-      expect((await pixelSummary()).opaque).toBeGreaterThan(300)
+      expect((await paintedPixels())).toBeGreaterThan(1000)
       expect((await page.screenshot({ clip: homeClip })).equals(idleHome)).toBe(false)
-      await page.screenshot({ path: `${captureDir}/code.png` })
+      await page.screenshot({ path: `${captureDir}/mark.png` })
       await page.clock.runFor(5700)
-      expect((await pixelSummary()).nontransparent).toBe(0)
+      expect((await paintedPixels())).toBe(0)
 
       await page.emulateMedia({ reducedMotion: 'reduce' })
       const staticFrame = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
@@ -112,7 +101,7 @@ describe('official home whale in the default web profile', () => {
     const canvas = page.locator('[data-home-whale]')
     const idleFrame = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
     await input.click()
-    // Observe several normal animation frames while focus stays in the composer.
+    // The decoration stays idle while focus stays in the composer.
     await page.waitForTimeout(300)
     expect(await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).toBe(idleFrame)
     expect(await input.innerText()).toBe('保留这个试用草稿')
@@ -170,10 +159,10 @@ describe('official home whale in the default web profile', () => {
     expect(consoleState.warnings).toEqual([])
   })
 
-  it('keeps neutral dots visible in both themes and fits a narrow home', async () => {
+  it('shows the mark in both themes and fits a narrow home', async () => {
     const settings = scaffold.ctx.get('settings')!
     const canvas = page.locator('[data-home-whale]')
-    const visibleDots = () => canvas.evaluate((node: HTMLCanvasElement) =>
+    const visibleMark = () => canvas.evaluate((node: HTMLCanvasElement) =>
       node.getContext('2d')!.getImageData(0, 0, node.width, node.height).data.some((value, i) => i % 4 === 3 && value > 10))
     const clickHome = async () => {
       const box = (await page.locator('[data-conversation-content]').boundingBox())!
@@ -181,16 +170,14 @@ describe('official home whale in the default web profile', () => {
     }
     await settings.update('ui-theme', { preference: 'light' })
     await expect.poll(() => page.locator('body').getAttribute('data-ds-dark-theme')).toBeNull()
-    const lightInk = await canvas.evaluate(node => getComputedStyle(node).color)
     await clickHome()
-    await expect.poll(visibleDots).toBe(true)
+    await expect.poll(visibleMark).toBe(true)
     try {
       await settings.update('ui-theme', { preference: 'dark' })
       await expect.poll(() => page.locator('body').getAttribute('data-ds-dark-theme')).toBe('')
-      await expect.poll(() => canvas.evaluate(node => getComputedStyle(node).color)).not.toBe(lightInk)
-      // A click during playback is ignored and a fading breach can already read as blank, so keep clicking until a
-      // breach is visible after the theme switch.
-      await expect.poll(async () => { await clickHome(); return visibleDots() }, { timeout: 15_000 }).toBe(true)
+      // A click during playback is ignored and a fading mark can already read as blank, so keep clicking until a
+      // mark is visible after the theme switch.
+      await expect.poll(async () => { await clickHome(); return visibleMark() }, { timeout: 15_000 }).toBe(true)
       await page.screenshot({ path: `${captureDir}/dark.png` })
       await page.setViewportSize({ width: 390, height: 844 })
       const box = (await canvas.boundingBox())!
