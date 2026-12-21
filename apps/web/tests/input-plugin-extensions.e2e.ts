@@ -9,7 +9,7 @@ import { expect, it, onTestFinished } from 'vitest'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { connectFreshWorkspace, newEnglishPage } from './support.ts'
+import { connectFreshWorkspace, newEnglishPage, openPluginsPanel } from './support.ts'
 
 const bundle = fileURLToPath(new URL('./fixtures/plugins/fixture-input-extension', import.meta.url))
 const shortcutsBundle = fileURLToPath(new URL('./fixtures/plugins/demo-composer-shortcuts', import.meta.url))
@@ -103,7 +103,7 @@ it('shows shortcuts, a Plan outline, and Session review steps before restoring t
 
   const plugins = await newEnglishPage(browser)
   await plugins.goto(scaffold.authenticatedUrl)
-  await plugins.getByRole('button', { name: 'Plugins', exact: true }).click()
+  await openPluginsPanel(plugins, 'en')
   await plugins.getByRole('switch', { name: 'Enable @fixture/composer-review-session', exact: true, checked: true }).click()
   await input.waitFor()
   await plugins.getByRole('switch', { name: 'Enable @fixture/composer-shortcuts', exact: true, checked: true }).click()
@@ -154,7 +154,7 @@ it('expands an input activity and inserts one undoable result without overwritin
 
 it('offers bundle guidance only after explicit activation and navigates to its configuration', async () => {
   const { page, tripwire } = await fixture([{ dir: bundle, enabled: false }])
-  await page.getByRole('button', { name: 'Plugins', exact: true }).click()
+  await openPluginsPanel(page, 'en')
   const toggle = page.getByRole('switch', { name: 'Enable @fixture/input-extension', exact: true })
   await toggle.waitFor()
   const dialog = page.getByRole('dialog', { name: 'Input plugin setup', exact: true })

@@ -7,7 +7,7 @@ import { chromium, type Locator, type Page } from 'playwright'
 import { expect, it } from 'vitest'
 import type {} from '@deepseek-ai/dsh-plugin-market'
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE } from './support.ts'
+import { ZH_BROWSER_LOCALE , openPluginsPanel } from './support.ts'
 
 const EXPECTED = fileURLToPath(new URL('./expected/plugin-market/toolbar-responsive.expected.md', import.meta.url))
 const INDEX = new URL('./fixtures/plugin-market/toolbar.index.json', import.meta.url)
@@ -121,7 +121,7 @@ it('keeps Discover controls reachable when the toolbar wraps and retains search 
         const page = await browser.newPage({ viewport: { width: 1280, height: 844 }, locale: ZH_BROWSER_LOCALE, reducedMotion: 'reduce' })
         const consoleWatch = watchConsole(page)
         await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-        await page.getByRole('button', { name: '插件', exact: true }).click()
+        await openPluginsPanel(page, 'zh')
         await page.getByRole('tab', { name: '发现', exact: true }).click()
         await page.locator('[data-market-entry="dsh-toolbar-layout-fixture"]').waitFor()
         await page.getByRole('button', { name: '收起侧边栏', exact: true }).click()

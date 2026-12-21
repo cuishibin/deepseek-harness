@@ -14,7 +14,7 @@ import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, parseSeedFixture, renderSeedFixture, seedSession, watchConsole,
   webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { newEnglishPage, saveFailureShot } from './support.ts'
+import { newEnglishPage, saveFailureShot , openPluginsPanel } from './support.ts'
 
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/read-aloud/cordis.patch.yml', import.meta.url))
 const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/read-aloud-bundle', import.meta.url))
@@ -200,7 +200,7 @@ describe.skipIf(MODE === 'record')('web e2e: paced read-aloud of a settled reply
 
   it('states how reading is billed and links the speech synthesis guide in the bundle details', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-read-aloud-details'))
-    await page.getByRole('button', { name: 'Plugins', exact: true }).click()
+    await openPluginsPanel(page, 'en')
     const card = page.locator('[data-plugin-package="@deepseek-ai/dsh-read-aloud-bundle"]')
     await card.getByRole('button').first().click()
     const guide = page.getByRole('link', { name: 'Speech synthesis guide', exact: true })

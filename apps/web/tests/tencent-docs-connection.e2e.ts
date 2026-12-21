@@ -13,7 +13,7 @@ import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { startTencentDocsOAuthFixture, type TencentDocsOAuthFixture } from './tencent-docs-oauth-fixture.ts'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { ZH_BROWSER_LOCALE, saveFailureShot, openPluginsPanel } from './support.ts'
 
 const TENCENT_DOCS_DIR = fileURLToPath(new URL('../../../packages/connector/tencent-docs', import.meta.url))
 
@@ -52,7 +52,7 @@ describe('web e2e: Tencent Docs plugin connection', () => {
 
   it('connects the account from the plugin page and signs out after confirmation', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-tencent-docs-connection'))
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await openPluginsPanel(page, 'zh')
     const panel = page.locator('[data-plugin-panel]')
     await panel.getByRole('button', { name: '查看 腾讯文档', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account]')

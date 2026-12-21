@@ -9,7 +9,7 @@ import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, launchWebScaffold,
   seedSession, watchConsole, webSnapshotMode,
 } from './scaffold.ts'
-import { openSettings, newEnglishPage, saveFailureShot, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings, newEnglishPage, saveFailureShot, ZH_BROWSER_LOCALE, openPluginsPanel } from './support.ts'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-live-client', import.meta.url))
 const EXPECTED = fileURLToPath(new URL('./expected/client-plugin-live', import.meta.url))
@@ -20,7 +20,7 @@ const SESSION_TITLE = 'Session action extension'
 /** Load the page on the Plugins page, which reports this page's client synchronization. */
 async function openPlugins(page: Page, url: string) {
   await page.goto(url, { waitUntil: 'load' })
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await openPluginsPanel(page, 'zh')
   await page.locator('[data-plugin-body]').waitFor({ timeout: 10_000 })
 }
 
@@ -374,7 +374,7 @@ it('keeps the sync failure retry label on one line inside its button at desktop 
   const page = await newEnglishPage(browser)
   onTestFailed(() => saveFailureShot(page, 'web-e2e-client-sync-notice-layout'))
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
+  await openPluginsPanel(page, 'en')
   await page.locator('[data-plugin-body]').waitFor({ timeout: 10_000 })
   // An aborted bundle download reports a failure message of several hundred characters.
   await page.route(url => url.pathname.startsWith('/plugins/') && url.search.includes('@fixture/live-client/client.js'), route => route.abort())

@@ -8,7 +8,7 @@ import type { Browser, BrowserContext, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { ZH_BROWSER_LOCALE, saveFailureShot, openPluginsPanel } from './support.ts'
 
 const DINGTALK_DIR = fileURLToPath(new URL('../../../packages/connector/dingtalk', import.meta.url))
 const AUTH_PAGE = 'https://login.dingtalk.com/oauth2/auth'
@@ -111,7 +111,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: DingTalk plugin account'
 
   it('reports a failed sign-in without its output, connects on retry, signs in to another organization, and signs out after confirmation', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-dingtalk-connection'))
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await openPluginsPanel(page, 'zh')
     const panel = page.locator('[data-plugin-panel]')
     await panel.getByRole('button', { name: '查看 钉钉', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account-key="@deepseek-ai/dsh-dingtalk"]')

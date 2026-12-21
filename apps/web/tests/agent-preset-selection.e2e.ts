@@ -25,8 +25,7 @@ import {
   webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { openSettings,
-  connectFreshWorkspace, newEnglishPage, saveFailureShot, writeComposerDraft,
-} from './support.ts'
+  connectFreshWorkspace, newEnglishPage, saveFailureShot, writeComposerDraft, openPluginsPanel } from './support.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/agent-preset-selection', import.meta.url))
@@ -462,7 +461,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     const draft = 'Keep this unsent plugin idea.'
     await writeComposerDraft(page, composerOf(standard.id), draft)
 
-    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
+    await openPluginsPanel(page, 'en')
     await page.getByRole('button', { name: 'Choose how to add a plugin', exact: true }).click()
     // The draft's blank lists Standard, so the Creator entry names no blank and the Host creates a separate Creator Session.
     const [creation] = await Promise.all([

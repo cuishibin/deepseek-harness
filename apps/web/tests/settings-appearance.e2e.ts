@@ -128,9 +128,7 @@ it('shows complete English settings navigation across sidebar and narrow layouts
   }
   await navigation.getByRole('button', { name: pluginsEntry, exact: true }).click()
   await expect.poll(() => dialog.count()).toBe(0)
-  const plugins = page.getByRole('navigation', { includeHidden: true })
-    .getByRole('button', { name: 'Plugins', exact: true, includeHidden: true })
-  await expect.poll(() => plugins.getAttribute('aria-current')).toBe('page')
+  await page.locator('[data-plugin-panel]').waitFor()
 })
 
 it('stacks font fields at narrow widths while keeping font-size controls on the right', async () => {

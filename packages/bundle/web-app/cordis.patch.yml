@@ -552,9 +552,11 @@
       name: '@deepseek-ai/dsh-client-ui-agent-preset'
 
     # Region-local More menus: pin or unpin plugin launchers and start a
-    # plugin draft.
+    # plugin draft. Disabled for the lt brand build: the More launchers
+    # (sidebar panel list, Conversation View tabs, right-sidebar guide) stay hidden.
     - id: entry-customization
       name: '@deepseek-ai/dsh-client-ui-entry-customization'
+      disabled: true
 
     - id: ui-settings-session-log
       name: '@deepseek-ai/dsh-client-ui-settings-session-log'

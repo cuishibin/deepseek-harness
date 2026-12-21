@@ -10,7 +10,7 @@ import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, watchConsole, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspace, newEnglishPage, PLUGIN_TOGGLE_SETTLE_MS, saveFailureShot } from './support.ts'
+import { connectFreshWorkspace, newEnglishPage, PLUGIN_TOGGLE_SETTLE_MS, saveFailureShot , openPluginsPanel } from './support.ts'
 import { installNativeFixture, startFixtureHost } from '../../../packages/experimental/cua-macos/tests/native-fixture.ts'
 
 const bundle = fileURLToPath(new URL('../../../packages/experimental/cua-bundle', import.meta.url))
@@ -147,7 +147,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   await approval.getByRole('button', { name: 'Always allow', exact: true }).click()
   expect((await grant).results).toMatchObject([{ result: { isError: false } }])
   await approval.waitFor({ state: 'hidden' })
-  await page.getByRole('button', { name: 'Plugins', exact: true }).click()
+  await openPluginsPanel(page, 'en')
   const card = page.locator('[data-plugin-package="@deepseek-ai/dsh-cua-bundle"]')
   expect(await card.getByRole('button', { name: /Accessibility permission|Screen Recording permission/ }).count()).toBe(0)
   await page.setViewportSize({ width: 1680, height: 600 })
@@ -360,7 +360,7 @@ it.skipIf(process.platform !== 'darwin' && process.platform !== 'win32')('shows 
   const browser = resources.browser = await chromium.launch()
   const page = await newEnglishPage(browser)
   await page.goto(scaffold.authenticatedUrl)
-  await page.getByRole('button', { name: 'Plugins', exact: true }).click()
+  await openPluginsPanel(page, 'en')
   await page.getByRole('button', { name: 'View Computer use', exact: true }).click()
   const panel = page.locator('[data-cua-settings]')
   const guidance = panel.locator('[data-cua-guidance]')

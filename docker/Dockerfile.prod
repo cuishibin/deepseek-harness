@@ -54,12 +54,18 @@ RUN apt-get update \
  && corepack prepare pnpm@11.28.5 --activate
 
 ENV NODE_ENV=production
-ENV DSH_HOME=/data/dsh-home
-ENV PYTHONPATH=/data/dsh-home/.pylibs
+# Runtime paths follow docker/xrun_openclaw.bat: persisted DSH state lives under
+# /home/node/.openclaw (the volume the run script mounts there), with the CLI
+# home in its dsh-home subtree and documents/agents under its workspace subtree.
+ENV DSH_HOME=/home/node/.openclaw/dsh-home
+ENV HOME=/home/node/.openclaw/workspace
+ENV DSH_DOCUMENTS_DIRECTORY=/home/node/.openclaw/workspace
+ENV DSH_AGENTS_HOME=/home/node/.openclaw/workspace
+ENV PYTHONPATH=/home/node/.openclaw/dsh-home/.pylibs
 ENV LANG=C.utf8
 ENV LC_ALL=C.utf8
 
-WORKDIR /workspace
+WORKDIR /home/node/.openclaw/workspace
 
 COPY --from=builder /opt/dsh /opt/dsh
 COPY --from=builder --chmod=755 /src/docker/entrypoint-prod.sh /usr/local/bin/dsh-web-prod
@@ -70,7 +76,7 @@ COPY --from=builder --chmod=755 /src/docker/entrypoint-prod.sh /usr/local/bin/ds
 RUN chmod +x /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js \
  && ln -s /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js /usr/local/bin/dsh
 
-VOLUME ["/data/"]
+VOLUME ["/home/node/.openclaw"]
 EXPOSE 3080
 
 ENTRYPOINT ["tini", "--", "dsh-web-prod"]

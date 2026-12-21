@@ -354,8 +354,13 @@ it('overlays the conversation and closes after navigation without losing its sid
       await menu.getByRole('menuitem', { name: 'Unpin session', exact: true }).tap()
       await menu.waitFor({ state: 'hidden' })
       await expect.poll(() => selectedRow.getByLabel('Pinned', { exact: true }).count()).toBe(0)
-      await drawer.getByRole('button', { name: 'Plugins', exact: true }).tap()
+      // The Plugins page is reached through Settings; the sidebar keeps no Plugins entry.
+      await drawer.getByRole('button', { name: 'Account menu', exact: true, includeHidden: true }).tap()
+      await page.getByRole('menuitem', { name: 'Settings', exact: true }).tap()
+      const settingsDialog = page.getByRole('dialog', { name: 'Settings', exact: true })
+      await settingsDialog.waitFor()
       await drawer.waitFor({ state: 'hidden' })
+      await settingsDialog.getByRole('navigation').getByRole('button', { name: 'Plugins', exact: true }).tap()
       const pluginPanel = page.locator('[data-plugin-panel]')
       await pluginPanel.waitFor()
       for (const width of [390, 767, 768]) {

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
 import { launchWebScaffold, captureStableAria, compareOrRefreshGolden, webSnapshotMode, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE } from './support.ts'
+import { ZH_BROWSER_LOCALE, openPluginsPanel } from './support.ts'
 
 it('reports a failed install whose pnpm printed nothing with its command line, output, and log file', async () => {
   const scratch = await mkdtemp(join(tmpdir(), 'dsh-install-silent-'))
@@ -29,7 +29,7 @@ it('reports a failed install whose pnpm printed nothing with its command line, o
       await page.goto(scaffold.authenticatedUrl)
       await page.waitForSelector('[class*="frame"]')
       if (await page.getByRole('dialog', { name: '设置' }).count() > 0) await page.keyboard.press('Escape')
-      await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+      await openPluginsPanel(page, 'zh')
       await page.getByRole('button', { name: '添加插件', exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.getByRole('textbox').fill('silent-package')

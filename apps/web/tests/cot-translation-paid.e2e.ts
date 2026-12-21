@@ -17,7 +17,7 @@ import {
 } from './scaffold.ts'
 import {
   connectFreshWorkspaceZh, expandOwningTurnProcess, PLUGIN_TOGGLE_SETTLE_MS, saveFailureShot, ZH_BROWSER_LOCALE,
-} from './support.ts'
+  openPluginsPanel } from './support.ts'
 
 const BUNDLE_NAME = '@deepseek-ai/dsh-experimental-cot-translation-bundle'
 const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/cot-translation-bundle', import.meta.url))
@@ -178,7 +178,7 @@ it.skipIf(MODE === 'record')('reuses saved native Account Flash translations acr
   await reasoning.waitFor({ state: 'attached' }); await expandOwningTurnProcess(page, reasoning)
 
   await settings.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-  await settings.getByRole('button', { name: '插件', exact: true }).click()
+  await openPluginsPanel(settings, 'zh')
   const panel = settings.locator('[data-plugin-panel]'), card = panel.locator(`[data-plugin-package="${BUNDLE_NAME}"]`)
   await panel.getByRole('button', { name: '更多', exact: true }).click()
   const toggle = card.getByRole('switch'); await toggle.waitFor()

@@ -162,8 +162,6 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(sections.indexOf('Agent 预设')).toBe(sections.indexOf('插件管理') + 1)
     await dialog.getByRole('button', { name: '插件管理', exact: true }).click()
     await expect.poll(() => dialog.count(), { timeout: 5_000 }).toBe(0)
-    const pluginsEntry = linkPage.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true })
-    await expect.poll(() => pluginsEntry.getAttribute('aria-current'), { timeout: 10_000 }).toBe('page')
     await linkPage.locator('[data-plugin-panel]').getByRole('heading', { name: '插件', exact: true }).waitFor({ timeout: 10_000 })
     expect(linkConsole.pageErrors).toEqual([])
     expect(linkConsole.warnings).toEqual([])
@@ -894,11 +892,9 @@ describe('web e2e: settings modal and General preferences', () => {
       await dialog.waitFor({ timeout: 10_000 })
       await dialog.getByRole('button', { name: 'English' }).waitFor({ timeout: 10_000 })
       // The plugin manager speaks the en dictionary too: its Settings entry
-      // leaves Settings for the Plugins page, whose header and the sidebar entry are English.
+      // leaves Settings for the Plugins page, whose header is English.
       await dialog.getByRole('button', { name: 'Plugins', exact: true }).click()
       await expect.poll(() => enPage.getByRole('dialog', { name: 'Settings' }).count(), { timeout: 5_000 }).toBe(0)
-      await expect.poll(() => enPage.getByRole('navigation', { name: 'Global panels' })
-        .getByRole('button', { name: 'Plugins', exact: true }).getAttribute('aria-current'), { timeout: 10_000 }).toBe('page')
       await enPage.getByRole('button', { name: 'Add plugin', exact: true })
         .waitFor({ timeout: 10_000 })
       // This page has no closing inventory spec to sweep its console, so the

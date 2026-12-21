@@ -528,6 +528,19 @@ export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Prom
   await page.getByRole('menuitem', { name: labels[locale][1], exact: true }).click()
 }
 
+/** Open the Plugins page through Settings; this build keeps no Plugins entry in the sidebar.
+ * @param page - browser page with the mounted sidebar.
+ * @param locale - current UI language.
+ */
+export async function openPluginsPanel(page: Page, locale: 'en' | 'zh' | 'ja'): Promise<void> {
+  await openSettings(page, locale)
+  const names = { en: ['Settings', 'Plugins'], zh: ['设置', '插件管理'], ja: ['設定', 'プラグイン管理'] } as const
+  const dialog = page.getByRole('dialog', { name: names[locale][0], exact: true })
+  await dialog.getByRole('navigation').getByRole('button', { name: names[locale][1], exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await page.locator('[data-plugin-panel]').waitFor()
+}
+
 /** localStorage key of the Session panel's docking preference, which the header toggle flips. */
 export const SESSION_PANEL_DOCKING_KEY = 'dsh.sessionPanel.pinned'
 

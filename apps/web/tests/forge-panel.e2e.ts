@@ -20,8 +20,7 @@ import {
 } from './scaffold.ts'
 import {
   connectFreshWorkspaceZh, dismissSessionPanel, hideSessionPanel, saveFailureShot, sessionPanelToggle, showSessionPanel,
-  writeComposerDraft, ZH_BROWSER_LOCALE,
-} from './support.ts'
+  writeComposerDraft, ZH_BROWSER_LOCALE, openPluginsPanel } from './support.ts'
 
 declare global {
   interface Window {
@@ -1093,7 +1092,7 @@ it.skipIf(MODE === 'record')('adds a host on the GitLab row of the Plugins page,
   await settled
   const merge = 'https://gitlab.example.test/group/app/-/merge_requests/3'
   expect(scaffold.ctx.forge.changeRequestFromUrl(merge)).toBeUndefined()
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await openPluginsPanel(page, 'zh')
   await page.locator('[data-plugin-panel]').getByText('变更请求与工作树', { exact: true }).first().click()
   await page.getByRole('button', { name: '配置 GitLab 变更请求', exact: true }).click()
   const hosts = page.getByRole('list', { name: '主机', exact: true })
