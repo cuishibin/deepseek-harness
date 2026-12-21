@@ -5,6 +5,9 @@ FROM node:24-bookworm AS builder
 # The dedicated pnpm store path lets BuildKit persist downloads between builds.
 ENV PNPM_HOME=/pnpm
 ENV PATH=/pnpm:$PATH
+# npmmirror (China CDN mirror of the npm registry): the build daemon reaches it
+# directly without the HTTP proxy, which is both faster and far more stable.
+ENV npm_config_registry=https://registry.npmmirror.com
 
 RUN corepack enable \
  && corepack prepare pnpm@11.28.5 --activate

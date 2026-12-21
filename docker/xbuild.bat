@@ -3,7 +3,7 @@ setlocal
 
 rem Route Docker CLI to the remote daemon used in this environment.
 set "DOCKER_HOST=ssh://root@10.12.1.238"
-set "DSH_VERSION=0.2.3-dev"
+set "DSH_VERSION=0.2.3-lt-1217"
 @REM set "DOCKER_HOST=tcp://10.12.1.238:2375"
 
 rem Resolve the repository root from this script's location so the build
@@ -21,9 +21,6 @@ if not defined DSH_CLIENT_COMMIT_HASH (
 )
 
 docker build ^
-  --build-arg HTTP_PROXY=http://10.12.1.132:1083 ^
-  --build-arg HTTPS_PROXY=http://10.12.1.132:1083 ^
-  --build-arg NO_PROXY=localhost,127.0.0.1 ^
   --build-arg DSH_CLIENT_COMMIT_HASH=%DSH_CLIENT_COMMIT_HASH% ^
   -f docker/Dockerfile.prod ^
   -t dsh-web-prod:%DSH_VERSION% ^
