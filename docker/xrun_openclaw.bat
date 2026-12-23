@@ -11,9 +11,9 @@ set "IMAGE_NAME=dsh-web-prod:0.2.3-lt-1217"
 rem IMAGE_TYPE dsh-web-dev or dsh-web-prod
 set "IMAGE_TYPE=dsh-web-prod"
 
-set "CONTAINER_NAME=dsh-web-prod-v5"
-set "CONTAINER_PORT=3086"
-set "DATA_PATH=/opt/dsh-v6"
+set "CONTAINER_NAME=dsh-web-prod-v7"
+set "CONTAINER_PORT=3087"
+set "DATA_PATH=/opt/dsh-v7"
 
 rem Resolve the repository root from this script's location so local paths stay
 rem correct even when the script is launched elsewhere.
@@ -58,20 +58,20 @@ rem Run the production image with persisted DSH state, a mounted workspace, and
 rem the copied server-side docker/data tree available under /opt/dsh/data.
 rem Publish the externally reachable URL and trust that host for browser API
 rem calls so workspace picking and other client APIs do not fail with HTTP 403.
-docker rm -f %CONTAINER_NAME%
+docker rm -f dsh-web-prod-v7
 
 docker run -d ^
-  --name %CONTAINER_NAME% ^
-  -p %CONTAINER_PORT%:3080 ^
+  --name dsh-web-prod-v7 ^
+  -p 3087:3080 ^
   -e DSH_HOME=/home/node/.openclaw/dsh-home ^
   -e HOME=/home/node/.openclaw/workspace ^
   -e DSH_DOCUMENTS_DIRECTORY=/home/node/.openclaw/workspace ^
   -e DSH_AGENTS_HOME=/home/node/.openclaw/workspace ^
   -e DSH_LAUNCH_TOKEN=OgJ26Eg5W1Y2G1MGyAsLlrwAESMjYYxv_xu2--1WM1c ^
-  -e DSH_PUBLIC_URL=http://%PUBLIC_HOST%:%CONTAINER_PORT% ^
-  -e DSH_TRUSTED_HOSTS=%PUBLIC_HOST%,localhost,127.0.0.1 ^
-  -v %DATA_PATH%/data/%IMAGE_TYPE%/:/home/node/.openclaw ^
-  %IMAGE_NAME%
+  -e DSH_PUBLIC_URL=http://10.12.1.238:3087 ^
+  -e DSH_TRUSTED_HOSTS=10.12.1.238,localhost,127.0.0.1 ^
+  -v /opt/dsh-v7/data/dsh-web-prod/:/home/node/.openclaw ^
+  dsh-web-prod:0.2.3-lt-1217
 
   @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/dsh-home:/data/dsh-home ^
   @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/workspace:/workspace ^
