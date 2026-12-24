@@ -18,7 +18,19 @@ if [ -n "${DSH_TLS_CERT:-}" ] || [ -n "${DSH_TLS_KEY:-}" ]; then
   fi
 fi
 
-set -- web --host "$HOST_IP" --port "${DSH_PORT:-3080}"
+# Env-driven custom LLM route: when any LLM_* variable is set, all three are
+# required and the baked-in overlay replaces the profile's provider config.
+# Launcher flags must precede the inner app arguments, so the patch flag rides
+# with `--profile web` ahead of `--host`/`--port`.
+LLM_PATCH=""
+if [ -n "${LLM_API_KEY:-}" ] || [ -n "${LLM_BASE_URL:-}" ] || [ -n "${LLM_MODEL:-}" ]; then
+  : "${LLM_API_KEY:?dsh-web-prod: LLM_API_KEY is required when LLM_* model variables are used}"
+  : "${LLM_BASE_URL:?dsh-web-prod: LLM_BASE_URL is required when LLM_* model variables are used}"
+  : "${LLM_MODEL:?dsh-web-prod: LLM_MODEL is required when LLM_* model variables are used}"
+  LLM_PATCH="--patch /opt/dsh/llm-env.overlay.yml"
+fi
+
+set -- --profile web ${LLM_PATCH:-} --host "$HOST_IP" --port "${DSH_PORT:-3080}"
 
 if [ -n "${DSH_PUBLIC_URL:-}" ]; then
   set -- "$@" --public-url "$DSH_PUBLIC_URL"

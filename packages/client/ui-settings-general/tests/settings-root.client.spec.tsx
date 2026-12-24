@@ -94,7 +94,10 @@ function mount({
   const reconnect = vi.fn()
   const renderSlot = vi.fn(
     ((key: string, _owner: unknown, opts?: { only?: string; fallback?: import('react').ReactNode }) =>
-      SEAT_CONTENT[key] ?? opts?.fallback) as SettingsRootComponentProps['renderSlot'],
+      key === 'settings.launcher'
+        ? <button type="button" aria-label={dictionary.trigger} aria-expanded={false}
+            onClick={() => { shell.actions.open() }}>{SEAT_CONTENT['settings.trigger']}</button>
+        : SEAT_CONTENT[key] ?? opts?.fallback) as SettingsRootComponentProps['renderSlot'],
   )
   const renderFactorySlot = vi.fn(
     ((name: string, factoryProps: { id: string }) =>
@@ -213,18 +216,17 @@ describe('SettingsRoot trigger', () => {
     { column: 'collapsed English', wide: false, dictionary: en, name: 'Settings' },
     { column: 'expanded Chinese', wide: true, dictionary: zh, name: '设置' },
     { column: 'collapsed Chinese', wide: false, dictionary: zh, name: '设置' },
-  ])('uses the locale name and accepts keyboard-style activation for the $column trigger', ({
+  ])('renders the launcher seat for the $column sidebar foot and keeps no fallback trigger', ({
     wide, dictionary, name,
   }) => {
     const { renderSlot } = mount({ wide, dictionary })
+    expect(renderSlot).toHaveBeenCalledWith('settings.launcher', expect.objectContaining({ wide }))
+    // The shell owns no fallback trigger of its own; only the launcher seat's button exists.
+    expect(renderSlot.mock.calls.filter(call => call[0] === 'settings.trigger')).toEqual([])
     const trigger = screen.getByRole('button', { name })
-    expect(trigger.getAttribute('aria-label')).toBe(name)
-    expect(renderSlot).toHaveBeenCalledWith('settings.trigger', { wide })
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
     trigger.focus()
     fireEvent.click(trigger, { detail: 0 })
     expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(screen.getByRole('button', { name, expanded: true })).toBeTruthy()
   })
 
   it('shows outage, retry progress, and a two-second recovery confirmation', () => {
@@ -546,14 +548,6 @@ it('opens the section requested by the contributed sidebar launcher', () => {
   act(() => { (launcher[1] as { openSettings: (sectionId?: string) => void }).openSettings('account') })
   expect(screen.getByTestId('section-account')).toBeTruthy()
   expect(screen.queryByTestId('section-general')).toBeNull()
-})
-
-it('shows the effective settings binding on focus and exposes it to assistive technology', () => {
-  mount({ shortcuts: [{ id: 'settings.open' as ShortcutCommandId, label: 'Open settings', aliases: [], keys: ['⌘', ','], aria: 'Meta+,', binding: { code: 'Comma', modifiers: ['meta'] }, modified: false, conflicts: [], issue: null }] })
-  const trigger = screen.getByRole('button', { name: 'Settings' })
-  expect(trigger.getAttribute('aria-keyshortcuts')).toBe('Meta+,')
-  fireEvent.focus(trigger)
-  expect(screen.getByRole('tooltip').getAttribute('aria-label')).toBe('Settings ⌘ ,')
 })
 
 it('passes current Settings key labels to the launcher and removes them when unbound', () => {

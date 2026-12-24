@@ -7,7 +7,7 @@ set "REMOTE_HOST=root@10.12.1.238"
 set "PUBLIC_HOST=10.12.1.238"
 set "COPY_DATA=0"
 @REM set "IMAGE_NAME=dsh-web-prod"
-set "IMAGE_NAME=dsh-web-prod:0.2.3-lt-1217"
+set "IMAGE_NAME=dsh-web-prod:0.2.3-lt-1223"
 rem IMAGE_TYPE dsh-web-dev or dsh-web-prod
 set "IMAGE_TYPE=dsh-web-prod"
 
@@ -60,6 +60,8 @@ rem Publish the externally reachable URL and trust that host for browser API
 rem calls so workspace picking and other client APIs do not fail with HTTP 403.
 docker rm -f dsh-web-prod-v7
 
+rem Env-driven custom LLM route (image >= 0.2.3-lt-1223). Set all three env
+rem vars to override the profile's persisted provider; unset keeps profile config.
 docker run -d ^
   --name dsh-web-prod-v7 ^
   -p 3087:3080 ^
@@ -70,8 +72,11 @@ docker run -d ^
   -e DSH_LAUNCH_TOKEN=OgJ26Eg5W1Y2G1MGyAsLlrwAESMjYYxv_xu2--1WM1c ^
   -e DSH_PUBLIC_URL=http://10.12.1.238:3087 ^
   -e DSH_TRUSTED_HOSTS=10.12.1.238,localhost,127.0.0.1 ^
+  -e LLM_API_KEY=sk-local-7sypfDboh5VAUol7Qmvs7UAe ^
+  -e LLM_BASE_URL=http://10.10.1.226:1120/v1 ^
+  -e LLM_MODEL=glm-5.3 ^
   -v /opt/dsh-v7/data/dsh-web-prod/:/home/node/.openclaw ^
-  dsh-web-prod:0.2.3-lt-1217
+  dsh-web-prod:0.2.3-lt-1223
 
   @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/dsh-home:/data/dsh-home ^
   @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/workspace:/workspace ^

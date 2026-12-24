@@ -1,0 +1,21 @@
+# Env-driven custom LLM route for the production image. docker/entrypoint-prod.sh
+# appends this patch only when the LLM_* variables are set, so a deployment
+# without them keeps the profile's persisted provider configuration; with them,
+# this layer replaces the `llm-pi-ai` providers and the default agent model.
+# LLM_API_KEY / LLM_BASE_URL / LLM_MODEL are required together (the entrypoint
+# enforces this); LLM_PROTOCOL optionally names a wire protocol and defaults
+# to OpenAI-compatible chat completions.
+- id: llm-pi-ai
+  config:
+    providers:
+      custom:
+        api: !!js process.env.LLM_PROTOCOL ?? 'openai-completions'
+        apiKeyEnv: LLM_API_KEY
+        baseURL: !!js process.env.LLM_BASE_URL
+        models:
+          - id: !!js process.env.LLM_MODEL
+            name: !!js process.env.LLM_MODEL
+- id: agent-default-model
+  config:
+    provider: custom
+    model: !!js process.env.LLM_MODEL
