@@ -1267,6 +1267,16 @@ describe('user-explicit invocation injection', () => {
       && (message.source as { name?: string }).name === '周报')).toBe(true)
   })
 
+  it('recognizes a gesture naming a mixed-script skill name with case', async () => {
+    const { ctx, agent } = await invokeHarness()
+    ctx.skills.register({ name: 'PDF解析', description: 'Mixed script', source: 'runtime', content: 'Mixed instructions.' })
+    const decision = await proposeStep(ctx, agent, [gesture('/PDF解析 请解析这份文档')])
+    if (decision.kind !== 'enter') throw new Error('expected enter')
+    expect(decision.messages.some(message =>
+      (message.source as { kind?: string; name?: string }).kind === 'skill-invocation'
+      && (message.source as { name?: string }).name === 'PDF解析')).toBe(true)
+  })
+
   it('leaves unknown names and user-disabled skills as plain prose', async () => {
     const { ctx, agent } = await invokeHarness()
     const decision = await proposeStep(ctx, agent, [

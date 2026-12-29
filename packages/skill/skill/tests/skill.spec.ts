@@ -1063,6 +1063,12 @@ describe('SkillRegistry registry', () => {
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['周报'])
     chinese()
 
+    const mixed = ctx.skills.register({ name: 'PDF解析', description: 'Mixed script', source: 'runtime', content: 'mixed' })
+    expect((await ctx.skills.get('PDF解析'))?.description).toBe('Mixed script')
+    // mixed-case names match exactly as written
+    expect(await ctx.skills.get('pdf解析')).toBeUndefined()
+    mixed()
+
     const disposeFirst = ctx.skills.register({ name: 'same-skill', description: 'First', source: 'runtime', content: 'first' })
     const disposeSecond = ctx.skills.register({ name: 'same-skill', description: 'Second', source: 'runtime', content: 'second' })
     disposeSecond()

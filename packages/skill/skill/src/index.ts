@@ -22,7 +22,7 @@ import type Schema from '@deepseek-ai/schemastery'
 
 export { SkillError, type SkillErrorCode } from './error.ts'
 
-const SKILL_NAME = /^[a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*$/u
+const SKILL_NAME = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u
 const DEFAULT_COLLECT_CACHE_ENTRIES = 128
 const MAX_COLLECT_ATTEMPTS = 2
 const RUNTIME_PROVIDER = 'runtime'
@@ -32,9 +32,10 @@ const RUNTIME_RANK = 250
 export const BUNDLED_SKILL_RANK = 600
 
 /**
- * Return whether a string is a valid skill name: lowercase ASCII letters, digits, letters
- * without case (such as Chinese, kana, and Hangul), and `-` separators that never lead, trail,
- * or repeat.
+ * Return whether a string is a valid skill name: Unicode letters and digits in any script
+ * and case (Latin, Chinese, kana, Hangul, …), and `-` separators that never lead, trail,
+ * or repeat. Names match gestures exactly as written, so mixed-case names are typed
+ * case-sensitively.
  * @param name - candidate skill name to validate.
  * @returns whether the name matches the public skill-name grammar.
  */

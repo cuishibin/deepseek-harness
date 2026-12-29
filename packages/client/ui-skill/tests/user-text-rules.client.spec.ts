@@ -62,6 +62,16 @@ describe('skillReferenceRule', () => {
     expect(evaluate({ text: '/周报。 /周报/x', facts: { skillNames: ['周报'] } }).every(node => node.id === 'text')).toBe(true)
   })
 
+  it('recognizes mixed-script skill names with case', () => {
+    const evaluate = setup()
+    const text = '用 /PDF解析 和 /数据V2'
+    const nodes = evaluate({ text, facts: { skillNames: ['PDF解析', '数据V2'] } })
+    expect(nodes.filter(node => node.id === 'skill').map(node => ({ raw: text.slice(node.start, node.end), data: node.data }))).toEqual([
+      { raw: '/PDF解析', data: { name: 'PDF解析' } }, { raw: '/数据V2', data: { name: '数据V2' } },
+    ])
+    expect(evaluate({ text: '/PDF解析', facts: { skillNames: ['pdf解析'] } }).every(node => node.id === 'text')).toBe(true)
+  })
+
   it('requires whitespace or text boundaries and never strips attached punctuation', () => {
     const evaluate = setup()
     const text = '/x /x.md /x/path /path /x。 /x, (/x) prefix/x\t/x\n/x'

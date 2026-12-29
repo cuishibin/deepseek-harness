@@ -296,6 +296,8 @@ describe('FileSystemSkillProvider', () => {
     await writeFile(join(root, 'model-only-skill/SKILL.md'), '---\nname: model-only-skill\ndescription: model-only description\nuser-invocable: false\n---\n\nModel-only.\n')
     await writeSkill(root, '周报', 'weekly report', 'Weekly.')
     await writeFile(join(root, '周报/SKILL.md'), '---\nname: 周报\ndescription: weekly report\n---\n\nWeekly.')
+    await writeSkill(root, 'PDF解析', 'mixed script', 'Mixed.')
+    await writeFile(join(root, 'PDF解析/SKILL.md'), '---\nname: PDF解析\ndescription: mixed script\n---\n\nMixed.')
 
     const ctx = await setupLocal(home)
     const listedBeforeDelete = await ctx.skills.list()
@@ -304,6 +306,7 @@ describe('FileSystemSkillProvider', () => {
     await rm(join(root, 'flat-skill.md'))
 
     expect(listedBeforeDelete.map(skill => skill.name)).toEqual([
+      'PDF解析',
       'flat-skill',
       'model-only-skill',
       'no-trailing-body',
@@ -331,6 +334,7 @@ describe('FileSystemSkillProvider', () => {
     })
     expect(await ctx.skills.get('Bad_Name')).toBeUndefined()
     expect(await ctx.skills.get('周报')).toMatchObject({ content: 'Weekly.' })
+    expect(await ctx.skills.get('PDF解析')).toMatchObject({ content: 'Mixed.' })
   })
 
   it('accepts the documented boolean spellings for invocation frontmatter', async () => {

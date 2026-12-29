@@ -435,9 +435,9 @@ function assertPositiveInteger(name: string, value: number, minimum = 1): void {
  * uses, so a gesture reads as one wherever it sits in the sentence. A second
  * `/` or any non-boundary character breaks the match, which keeps file paths
  * (`/usr/bin`) and fractions (`5/8`) out. The name part mirrors `isSkillName`,
- * so it also covers letters without case such as Chinese.
+ * so it also covers Unicode letters and digits in any script and case.
  */
-const SKILL_GESTURE = /(^|\s)\/([a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*)(?=\s|$)/gu
+const SKILL_GESTURE = /(^|\s)\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)(?=\s|$)/gu
 
 /**
  * `/name` gesture tokens from the claimed user messages, deduplicated in

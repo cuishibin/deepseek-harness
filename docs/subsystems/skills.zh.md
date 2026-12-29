@@ -82,7 +82,7 @@ Chokidar 会监视现有根目录中直属 bundle 和平铺条目的添加与移
 
 ## skill 身份
 
-skill 名称由小写 ASCII 字母、数字、无大小写之分的文字（如汉字、假名、谚文）以及 `-` 分隔符组成，分隔符不能位于开头、结尾或连续出现（`^[a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*$`）。本地提供方接受目录包（`<name>/SKILL.md`）和扁平 Markdown 文件（`<name>.md`）。嵌套递归的 `**/SKILL.md` 发现不受支持。
+skill 名称由任意文字、任意大小写的 Unicode 字母和数字（拉丁字母、汉字、假名、谚文等）以及 `-` 分隔符组成，分隔符不能位于开头、结尾或连续出现（`^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$`）。手势按名称原样精确匹配，含大小写混合的名称需要按原大小写输入。本地提供方接受目录包（`<name>/SKILL.md`）和扁平 Markdown 文件（`<name>.md`）。嵌套递归的 `**/SKILL.md` 发现不受支持。
 
 ```ts type-equiv
 /** Origin bucket for a skill contribution. The value is prompt-visible metadata, not precedence by itself. */

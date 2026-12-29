@@ -82,7 +82,7 @@ Chokidar watches existing roots for direct bundle/flat-entry additions and remov
 
 ## Skill identity
 
-Skill names are lowercase ASCII letters, digits, caseless letters such as Chinese, kana, and Hangul, and `-` separators that never lead, trail, or repeat (`^[a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*$`). The local provider accepts directory bundles (`<name>/SKILL.md`) and flat Markdown files (`<name>.md`). Nested recursive `**/SKILL.md` discovery is not supported.
+Skill names are Unicode letters and digits in any script and case (Latin, Chinese, kana, Hangul, …), and `-` separators that never lead, trail, or repeat (`^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$`). Gestures match names exactly as written, so mixed-case names are typed case-sensitively. The local provider accepts directory bundles (`<name>/SKILL.md`) and flat Markdown files (`<name>.md`). Nested recursive `**/SKILL.md` discovery is not supported.
 
 ```ts type-equiv
 /** Origin bucket for a skill contribution. The value is prompt-visible metadata, not precedence by itself. */
