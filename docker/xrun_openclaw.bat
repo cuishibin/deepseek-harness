@@ -7,7 +7,7 @@ set "REMOTE_HOST=root@10.12.1.238"
 set "PUBLIC_HOST=10.12.1.238"
 set "COPY_DATA=0"
 @REM set "IMAGE_NAME=dsh-web-prod"
-set "IMAGE_NAME=dsh-web-prod:v0.2.3-lt-1225"
+set "IMAGE_NAME=dsh-web-prod:v0.2.3-lt-1229"
 rem IMAGE_TYPE dsh-web-dev or dsh-web-prod
 set "IMAGE_TYPE=dsh-web-prod"
 
@@ -76,7 +76,7 @@ docker run -d ^
   -e LLM_BASE_URL=http://10.10.1.226:1120/v1 ^
   -e LLM_MODEL=glm-5.3 ^
   -v /opt/dsh-v7/data/dsh-web-prod/:/home/node/.openclaw ^
-  dsh-web-prod:v0.2.3-lt-1225
+  dsh-web-prod:v0.2.3-lt-1229
 
   @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/dsh-home:/data/dsh-home ^
   @REM -v %DATA_PATH%/data/%IMAGE_TYPE%/workspace:/workspace ^
