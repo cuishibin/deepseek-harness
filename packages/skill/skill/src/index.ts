@@ -22,7 +22,7 @@ import type Schema from '@deepseek-ai/schemastery'
 
 export { SkillError, type SkillErrorCode } from './error.ts'
 
-const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const SKILL_NAME = /^[a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*$/u
 const DEFAULT_COLLECT_CACHE_ENTRIES = 128
 const MAX_COLLECT_ATTEMPTS = 2
 const RUNTIME_PROVIDER = 'runtime'
@@ -32,7 +32,9 @@ const RUNTIME_RANK = 250
 export const BUNDLED_SKILL_RANK = 600
 
 /**
- * Return whether a string is a valid kebab-case skill name.
+ * Return whether a string is a valid skill name: lowercase ASCII letters, digits, letters
+ * without case (such as Chinese, kana, and Hangul), and `-` separators that never lead, trail,
+ * or repeat.
  * @param name - candidate skill name to validate.
  * @returns whether the name matches the public skill-name grammar.
  */
@@ -61,7 +63,7 @@ export interface SkillInvocationPolicy {
 export interface SkillSummary {
   /** Absolute instruction file path when supplied by the provider; absent for virtual skills. */
   readonly path?: string
-  /** Kebab-case identifier used to address the skill. */
+  /** Skill-name grammar identifier used to address the skill; see {@link isSkillName}. */
   readonly name: string
   /** Short routing description shown by discovery consumers. */
   readonly description: string
@@ -503,7 +505,7 @@ export class SkillRegistry extends Service {
    * Load and validate the winning candidate, passing its opaque discovery locator back to the
    * provider. Cancellation is rechecked after selection, including cache hits, and raced against
    * loading so an uncooperative provider cannot hang the caller.
-   * @param name - kebab-case skill name.
+   * @param name - skill name; see {@link isSkillName}.
    * @param options - view options; `scope` selects the viewing agent's layers,
    *   `cwd` and `environment` select workspace-sensitive skills, and `signal` cancels work.
    * @returns the full skill, including body content, or `undefined`.

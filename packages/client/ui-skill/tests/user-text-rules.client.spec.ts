@@ -52,6 +52,16 @@ describe('skillReferenceRule', () => {
     expect(evaluate({ text, facts: { skillNames: [] } }).every(node => node.id === 'text')).toBe(true)
   })
 
+  it('recognizes Chinese skill names and keeps adjacent punctuation outside the token', () => {
+    const evaluate = setup()
+    const text = '用 /周报 和 /数据-分析'
+    const nodes = evaluate({ text, facts: { skillNames: ['周报', '数据-分析'] } })
+    expect(nodes.filter(node => node.id === 'skill').map(node => ({ raw: text.slice(node.start, node.end), data: node.data }))).toEqual([
+      { raw: '/周报', data: { name: '周报' } }, { raw: '/数据-分析', data: { name: '数据-分析' } },
+    ])
+    expect(evaluate({ text: '/周报。 /周报/x', facts: { skillNames: ['周报'] } }).every(node => node.id === 'text')).toBe(true)
+  })
+
   it('requires whitespace or text boundaries and never strips attached punctuation', () => {
     const evaluate = setup()
     const text = '/x /x.md /x/path /path /x。 /x, (/x) prefix/x\t/x\n/x'

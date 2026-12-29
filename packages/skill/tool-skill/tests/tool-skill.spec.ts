@@ -1257,6 +1257,16 @@ describe('user-explicit invocation injection', () => {
       (message.source as { kind?: string }).kind === 'skill-invocation')).toBe(false)
   })
 
+  it('recognizes a gesture naming a skill whose name is Chinese', async () => {
+    const { ctx, agent } = await invokeHarness()
+    ctx.skills.register({ name: '周报', description: 'Weekly report', source: 'runtime', content: 'Weekly instructions.' })
+    const decision = await proposeStep(ctx, agent, [gesture('/周报 请生成本周的')])
+    if (decision.kind !== 'enter') throw new Error('expected enter')
+    expect(decision.messages.some(message =>
+      (message.source as { kind?: string; name?: string }).kind === 'skill-invocation'
+      && (message.source as { name?: string }).name === '周报')).toBe(true)
+  })
+
   it('leaves unknown names and user-disabled skills as plain prose', async () => {
     const { ctx, agent } = await invokeHarness()
     const decision = await proposeStep(ctx, agent, [

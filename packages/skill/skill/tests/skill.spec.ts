@@ -1058,6 +1058,11 @@ describe('SkillRegistry registry', () => {
     expect(await ctx.skills.get('missing-skill')).toBeUndefined()
     expect(await ctx.skills.get('Bad_Name')).toBeUndefined()
 
+    const chinese = ctx.skills.register({ name: '周报', description: 'Weekly report', source: 'runtime', content: 'report' })
+    expect((await ctx.skills.get('周报'))?.description).toBe('Weekly report')
+    expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['周报'])
+    chinese()
+
     const disposeFirst = ctx.skills.register({ name: 'same-skill', description: 'First', source: 'runtime', content: 'first' })
     const disposeSecond = ctx.skills.register({ name: 'same-skill', description: 'Second', source: 'runtime', content: 'second' })
     disposeSecond()

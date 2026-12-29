@@ -18,7 +18,7 @@ export const skillReferenceRule: UserTextRule<'skill'> = {
   id: 'skill',
   order: 20,
   match(text, from, context) {
-    const tokens = /(?<!\S)\/([\w-]+)(?!\S)/gu
+    const tokens = /(?<!\S)\/([a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*)(?!\S)/gu
     tokens.lastIndex = from
     let names: readonly string[] | undefined
     for (let token = tokens.exec(text); token !== null; token = tokens.exec(text)) {

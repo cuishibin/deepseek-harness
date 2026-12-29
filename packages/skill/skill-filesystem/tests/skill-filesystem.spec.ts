@@ -294,6 +294,8 @@ describe('FileSystemSkillProvider', () => {
     await writeFile(join(root, 'user-only-skill/SKILL.md'), '---\nname: user-only-skill\ndescription: user-only description\ndisable-model-invocation: true\n---\n\nUser-only.\n')
     await writeSkill(root, 'model-only-skill', 'model-only description', 'Model-only.')
     await writeFile(join(root, 'model-only-skill/SKILL.md'), '---\nname: model-only-skill\ndescription: model-only description\nuser-invocable: false\n---\n\nModel-only.\n')
+    await writeSkill(root, '周报', 'weekly report', 'Weekly.')
+    await writeFile(join(root, '周报/SKILL.md'), '---\nname: 周报\ndescription: weekly report\n---\n\nWeekly.')
 
     const ctx = await setupLocal(home)
     const listedBeforeDelete = await ctx.skills.list()
@@ -307,6 +309,7 @@ describe('FileSystemSkillProvider', () => {
       'no-trailing-body',
       'rich-skill',
       'user-only-skill',
+      '周报',
     ])
     expect(flatSummary.invocation).toEqual({ modelInvocable: true, userInvocable: true })
     expect(await ctx.skills.get('flat-skill')).toBeUndefined()
@@ -327,6 +330,7 @@ describe('FileSystemSkillProvider', () => {
       metadata: { owner: 'tests' },
     })
     expect(await ctx.skills.get('Bad_Name')).toBeUndefined()
+    expect(await ctx.skills.get('周报')).toMatchObject({ content: 'Weekly.' })
   })
 
   it('accepts the documented boolean spellings for invocation frontmatter', async () => {

@@ -434,9 +434,10 @@ function assertPositiveInteger(name: string, value: number, minimum = 1): void {
  * in the text — the same word-boundary shape the transcript chip decoration
  * uses, so a gesture reads as one wherever it sits in the sentence. A second
  * `/` or any non-boundary character breaks the match, which keeps file paths
- * (`/usr/bin`) and fractions (`5/8`) out.
+ * (`/usr/bin`) and fractions (`5/8`) out. The name part mirrors `isSkillName`,
+ * so it also covers letters without case such as Chinese.
  */
-const SKILL_GESTURE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/g
+const SKILL_GESTURE = /(^|\s)\/([a-z0-9\p{Lo}]+(?:-[a-z0-9\p{Lo}]+)*)(?=\s|$)/gu
 
 /**
  * `/name` gesture tokens from the claimed user messages, deduplicated in
