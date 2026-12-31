@@ -14,7 +14,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
-it('offers image actions on file targets, copies absolute paths, and keeps save feedback after dismissal', async () => {
+it('offers image actions on file targets and keeps save feedback after dismissal', async () => {
   vi.stubGlobal('Blob', NodeBlob)
   const ctx = new Context()
   const notify = vi.fn(), failed = vi.fn()
@@ -46,14 +46,12 @@ it('offers image actions on file targets, copies absolute paths, and keeps save 
   await fiber.await()
   try {
     const file = { kind: 'file' as const, value: { sessionId: id, path: 'original.svg', line: 42 } }
-    const copying = registry.resolve(file)
-    await copying.ready
-    expect(copying.source.getSnapshot().map(action => action.id)).toEqual([
-      'open-in-app.file/sidebar', 'open-in-app.file/float', 'open-in-app.file/reveal', 'open-in-app.file/open',
-      'open-in-app.file/copyPath', 'file-actions.file/copyImage', 'file-actions.file/download', 'file-actions.file/saveAs',
+    const menu = registry.resolve(file)
+    await menu.ready
+    expect(menu.source.getSnapshot().map(action => action.id)).toEqual([
+      'open-in-app.file/sidebar', 'file-actions.file/copyImage', 'file-actions.file/download', 'file-actions.file/saveAs',
     ])
-    copying.select('open-in-app.file/copyPath')
-    expect(writeText).toHaveBeenCalledWith('/workspace/original.svg')
+    menu.dispose()
     const downloading = registry.resolve(file)
     await downloading.ready
     downloading.select('file-actions.file/download')

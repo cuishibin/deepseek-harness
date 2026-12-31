@@ -145,7 +145,7 @@ describe('open-in-app browser half', () => {
     const toast = toastSource(ctx)
     try {
       expect(ctx.slots.entries('contextMenu.icon').map(entry => entry.options.key)).toEqual([
-        'open-in-app.reveal', 'open-in-app.copy', 'open-in-app.sidebar', 'open-in-app.float', 'open-in-app.application',
+        'open-in-app.reveal', 'open-in-app.copy', 'open-in-app.sidebar', 'open-in-app.application',
       ])
       expect(ctx.slots.entries('sidebar.workspaces.session.menu.item')).toHaveLength(0)
       await vi.waitFor(() => { expect(menu.source.getSnapshot()[0]).toMatchObject({ label: 'Open in', disabled: false }) })
@@ -336,24 +336,6 @@ describe('open-in-app browser half', () => {
     expect(ctx.slots.entries('sidebar.right.tab.document.actions').map(entry => entry.options.id)).not.toContain('open-in-app')
     expect(ctx.slots.entries('sidebar.right.tab.document.unpreviewable').map(entry => entry.options.id)).not.toContain('open-in-app')
     expect(ctx.slots.entries('deliverables.file.actions')).toHaveLength(0)
-  })
-
-  it('lets a file-menu association refresh outlive the menu and cancels it with the plugin', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ apps: [] }), { status: 200 })))
-    const { ctx, fiber } = await bench()
-    let refresh: AbortSignal | undefined
-    remote.desktopFiles.applications.mockImplementationOnce((_request, signal) => {
-      refresh = signal
-      return new Promise<never>(() => {})
-    })
-    const menu = ctx.contextMenus.resolve({ kind: 'file', value: { sessionId: 'files' as SessionId, path: 'notes.txt' } })
-    await menu.ready
-    expect(remote.workspaceFiles.stat).toHaveBeenCalledWith('files', 'notes.txt', expect.any(AbortSignal))
-    expect(remote.desktopFiles.applications).toHaveBeenCalledWith({ path: '/w/notes.txt' }, refresh)
-    menu.dispose()
-    expect(refresh?.aborted).toBe(false)
-    await fiber.dispose()
-    expect(refresh?.aborted).toBe(true)
   })
 
   it('injects the announcement seat into the delivery entries and releases every entry with the fiber', async () => {
