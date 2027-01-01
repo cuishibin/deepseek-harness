@@ -3,7 +3,7 @@ setlocal
 
 rem Route Docker CLI to the remote daemon used in this environment.
 set "DOCKER_HOST=ssh://root@10.12.1.238"
-set "DSH_VERSION=v0.2.3-lt-1229"
+set "DSH_VERSION=v0.2.3-lt-20270101"
 @REM set "DOCKER_HOST=tcp://10.12.1.238:2375"
 
 rem Resolve the repository root from this script's location so the build

@@ -7,12 +7,12 @@ set "REMOTE_HOST=root@10.12.1.238"
 set "PUBLIC_HOST=10.12.1.238"
 set "COPY_DATA=0"
 @REM set "IMAGE_NAME=dsh-web-prod"
-set "IMAGE_NAME=dsh-web-prod:0.2.3-lt-1217"
+set "IMAGE_NAME=dsh-web-prod:v0.2.3-lt-20270101"
 rem IMAGE_TYPE dsh-web-dev or dsh-web-prod
 set "IMAGE_TYPE=dsh-web-prod"
 
-set "CONTAINER_NAME=dsh-web-prod-v5"
-set "CONTAINER_PORT=3086"
+set "CONTAINER_NAME=dsh-web-prod-v7"
+set "CONTAINER_PORT=3087"
 set "DATA_PATH=/opt/dsh-v6"
 
 rem Resolve the repository root from this script's location so local paths stay
